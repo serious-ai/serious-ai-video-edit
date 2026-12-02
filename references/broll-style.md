@@ -110,3 +110,6 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | November 25, 2026 | Ep 335 | The warm beats stay on his face | Ep 335 README (house practice) | House style 9 (judgment) |
 | November 26, 2026 | standing | Show the real work when he mentions it, never client data or PHI | Chris, the brief for this upgrade | Session capture, `session_scan.py` |
 | November 26, 2026 | standing | No em dashes or banned words, brand colors and fonts only | Chris's voice rules and the brand skill | B2, B4 |
+| December 2, 2026 | Ep 334 sample | On a session capture, pop the key line out over the dimmed window instead of zooming the camera. Camera zoom stays for screen recordings | Chris, approving the sample | House style 7 |
+| December 2, 2026 | Ep 334 sample | Whiteboards on light paper (the newsletter look) for systems and flows, the navy stage for numbers, quotes and captures | Chris, approving the sample | Whiteboard scenes |
+| December 2, 2026 | Ep 334 sample | A session insert is a re-render of the session's verbatim text, not a screenshot of the app | Chris, approving the sample | Session capture |
