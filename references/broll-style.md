@@ -25,6 +25,7 @@ Started November 26, 2026, from a frame-by-frame teardown of two creators whose 
 8. **Every number on screen is one Chris says** (B1), no dashes or banned words on screen (B2), nothing flashes by (B3), nothing sits under the head card (B5).
 9. **Warm beats stay on his face.** Stories about people, credit to a team, the turn into a pledge or a close. That one is judgment, so it stays prose.
 10. **Draw each point in a form that fits it,** never one shape by habit. Three points can be a dial, a map, a ladder or a scoreboard. RoboNuggets' wildcard rule says the same: keep the palette and the voice, change the shape.
+11. **Say a link, show the link.** When Chris names a link (the starter repo, Serious AI News, a page), a URL card carries the exact address while he says it, sized to read on a phone. The same link goes in the show notes and the pinned comment, because text in a video can't be clicked.
 
 ## What we took from whom
 
@@ -113,3 +114,5 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | December 2, 2026 | Ep 334 sample | On a session capture, pop the key line out over the dimmed window instead of zooming the camera. Camera zoom stays for screen recordings | Chris, approving the sample | House style 7 |
 | December 2, 2026 | Ep 334 sample | Whiteboards on light paper (the newsletter look) for systems and flows, the navy stage for numbers, quotes and captures | Chris, approving the sample | Whiteboard scenes |
 | December 2, 2026 | Ep 334 sample | A session insert is a re-render of the session's verbatim text, not a screenshot of the app | Chris, approving the sample | Session capture |
+| December 3, 2026 | Ep 336 | On a how-to episode, the B-roll walks the steps in real Claude work (session captures of each step as he names it), built after recording from the transcript, never before | Chris, Ep 336 "podcast in" message | Routine 5B.b, house style 6 |
+| December 3, 2026 | Ep 336 | When he names a link (a repo, Serious AI News), put the URL on screen as a card while he says it, and keep it in the show notes and a pinned comment, since video text can't be clicked | Chris, Ep 336 | House style 11 |
