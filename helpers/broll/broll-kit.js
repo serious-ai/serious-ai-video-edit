@@ -3,7 +3,7 @@
 //
 //   BK.camera(g, t, keys)            ease-in-out push/pan between keyframes {t, x, y, z}; call inside save/restore
 //   BK.frame(g, img, crop, box, o)   a captured screen in a padded window: title bar, 12px radius, hairline border
-//   BK.typeLines(g, img, lines, ...) reveal a capture's real text line by line (lines from capture.js layout.json)
+//   BK.clip(dir, n, fps)             frames filmed by live_capture.py: await clip.at(t) gives the picture at t seconds
 //   BK.cursor(g, t, path)            pointer that glides between points and rings on click
 //   BK.spotlight(g, rect, a, W, H)   dim everything but one region
 //   BK.marker(g, rect, p)            highlighter sweep behind a line, left to right
@@ -48,6 +48,17 @@
     g.restore();
   }
 
+  function clip(dir, n, fps = 30) {
+    const seen = new Map();
+    return { dur: n / fps, at(t) {
+      const i = Math.min(n, Math.max(1, Math.floor(t * fps) + 1));
+      if (!seen.has(i)) {
+        if (seen.size > 12) seen.delete(seen.keys().next().value);
+        seen.set(i, new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error(`missing frame ${i} in ${dir}`)); im.src = `${dir}/${String(i).padStart(5, '0')}.jpg`; }));
+      }
+      return seen.get(i); } };
+  }
+
   function frame(g, img, crop, box, o = {}) {
     const [x, y, w, h] = box, bar = o.bar ?? 34, pad = o.pad ?? 0, R = o.radius ?? 12;
     const X = x - pad, Y = y - bar - pad, Wd = w + pad * 2, Hd = h + bar + pad * 2;
@@ -59,21 +70,6 @@
     g.lineWidth = 1.5; g.strokeStyle = o.border || 'rgba(255,255,255,.14)'; g.stroke();
     ['#FF5F57', '#FEBC2E', '#28C840'].forEach((c, i) => { g.beginPath(); g.arc(X + 22 + i * 20, Y + bar / 2, 6, 0, 7); g.fillStyle = o.dots === false ? '#55524C' : c; g.fill(); });
     if (o.title) { g.font = `600 15px ${o.font || 'I'}`; g.fillStyle = 'rgba(233,230,220,.7)'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(o.title, X + Wd / 2, Y + bar / 2); }
-    g.restore();
-  }
-
-  // Paint the capture's background over every line not yet typed. progress 0..1 across all lines,
-  // weighted by line width so long lines take longer. map(x, y) turns capture CSS px into canvas units.
-  function typeLines(g, lines, map, sc, progress, bg) {
-    const total = lines.reduce((s, l) => s + l.w, 0); let done = total * clamp(progress);
-    g.save(); g.fillStyle = bg;
-    for (const l of lines) {
-      const shown = clamp(done / l.w); done -= l.w;
-      if (shown >= 1) continue;
-      const a = map(l.x + l.w * shown, l.y - 3), b = map(l.x + l.w + 4, l.y + l.h + 5);
-      g.fillStyle = l.bg || bg; g.fillRect(a[0], a[1], b[0] - a[0], b[1] - a[1]);
-      if (shown > 0) { g.fillStyle = '#D97757'; g.fillRect(a[0], a[1], 2.5 * sc, b[1] - a[1]); }
-    }
     g.restore();
   }
 
@@ -112,7 +108,7 @@
     if (k <= 0) return; const e = ease(k), r = [0, 1, 2, 3].map(i => lerp(from[i], to[i], e));
     g.save(); g.globalAlpha = e * (o.dim ?? .55); g.fillStyle = o.shade || '#090519'; g.fillRect(-W, -H, W * 3, H * 3); g.restore();
     g.save(); if (e < 1) g.filter = `blur(${((1 - e) * 8).toFixed(2)}px)`;
-    g.beginPath(); g.roundRect(r[0] - 14, r[1] - 12, r[2] + 28, r[3] + 24, 10); g.fillStyle = o.bg || '#1F1E1C'; g.fill();
+    g.beginPath(); g.roundRect(r[0] - 14, r[1] - 12, r[2] + 28, r[3] + 24, 10); g.fillStyle = o.bg || '#FFFFFF'; g.fill();
     g.lineWidth = 2; g.strokeStyle = o.line || '#FF5A1F'; g.stroke();
     g.drawImage(img, crop[0], crop[1], crop[2], crop[3], r[0], r[1], r[2], r[3]); g.restore();
     return r;
@@ -169,5 +165,5 @@
     };
   }
 
-  window.BK = { clamp, ease, easeIO, r, lerp, camera, frame, typeLines, cursor, spotlight, marker, enter, popout, drift, flow, sketch, ink };
+  window.BK = { clamp, ease, easeIO, r, lerp, camera, frame, clip, cursor, spotlight, marker, enter, popout, drift, flow, sketch, ink };
 })();

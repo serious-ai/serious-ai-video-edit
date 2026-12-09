@@ -80,8 +80,8 @@ Helpers (`helpers/transcribe.py`, `helpers/render.py`, etc.) live alongside this
 - **`timeline_view.py <video> <start> <end>`** (filmstrip + waveform PNG. On-demand visual drill-down. **Not a scan tool**) use it at decision points, not constantly.
 - **`render.py <edl.json> -o <out>`**: per-segment extract → concat → overlays (PTS-shifted) → subtitles LAST. `--preview` for 720p fast. `--build-subtitles` to generate master.srt inline. `--native` keeps the source resolution (4K stays 4K, VideoToolbox H.264 at 45 Mbps); the default scales to 1080p.
 - **`grade.py <in> -o <out>`**: ffmpeg filter chain grade. Presets + `--filter '<raw>'` for custom.
-- **`broll/`**: the B-roll kit for canvas scene pages that seek to time t. `broll-kit.js` (camera push, padded window frame, line-by-line typing of a capture, cursor, spotlight, highlighter, seeded rough.js sketch strokes), `render.js` (frames to mp4, or stills), `texts.js` (what each frame draws, for the lint), `capture.js` (a claude-replay page to a 2x still plus line boxes). Usage in `references/broll-style.md`.
-- **`session_capture.py <spec.json> <out_dir>`**: a real Claude Code session cut to allowlisted verbatim excerpts, privacy-scanned, rendered offline with claude-replay (MIT, pinned), captured at 2x.
+- **`broll/`**: the B-roll kit for canvas scene pages that seek to time t. `broll-kit.js` (camera push, padded window frame, playback of a filmed clip, cursor, spotlight, highlighter, seeded rough.js sketch strokes), `render.js` (frames to mp4, or stills), `texts.js` (what each frame draws, for the lint), `reveal.js` (hides every word on a live page except the approved ones), `window_ocr.swift` (films one window, reads frames with Apple Vision). Usage in `references/broll-style.md`.
+- **`live_capture.py replay|serve|record`**: films one real window (a Claude Code session, an artifact, a Notion page) with everything unapproved shown as bars, then reads every distinct frame and deletes the clip if an unapproved word is legible. macOS 15+.
 - **`session_scan.py <files>`**: the privacy scan on its own (emails, paths, private links, phones, patient identifiers, keys, a private denylist of client names).
 - **`broll_lint.py <texts.json>`**: rules B1 to B5 from the feedback ledger.
 
@@ -222,11 +222,11 @@ Invent a third style if neither fits. Hard rules: subtitles LAST (Rule 1), outpu
 
 ## Animations (when requested)
 
-Animations match the content and the brand. **For Serious AI podcast B-roll, read `references/broll-style.md` first**: the house style, the teardown it comes from, the shared kit in `helpers/broll/`, session capture, and the feedback ledger. For any other brand, take the palette and type from the conversation, or propose one in the strategy phase and wait for confirmation.
+Animations match the content and the brand. **For Serious AI podcast B-roll, read `references/broll-style.md` first**: the house style, the teardown it comes from, the shared kit in `helpers/broll/`, live capture, and the feedback ledger. For any other brand, take the palette and type from the conversation, or propose one in the strategy phase and wait for confirmation.
 
 **Before a B-roll track renders**, run `node helpers/broll/texts.js scenes.html texts.json` and `python3 helpers/broll_lint.py texts.json --transcript <transcript.json> --page scenes.html`, and fix every hit. Each rule (B1 to B5) is a piece of past feedback that a check now holds.
 
-**Real work on screen** (a Claude Code session Chris mentions on air) comes from `helpers/session_capture.py`, never from a screen recording: it keeps only allowlisted, verbatim excerpts and stops on any privacy hit. No PHI or client data reaches a frame.
+**Real work on screen** (a Claude Code session Chris mentions on air) is the real window, filmed with `helpers/live_capture.py`, never a plain screen recording: only approved text is legible, and a second check reads the finished frames. Never film a page about a client or a patient.
 
 **Tool options:**
 

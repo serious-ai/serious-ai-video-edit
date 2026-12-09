@@ -9,7 +9,7 @@ Started November 26, 2026, from a frame-by-frame teardown of two creators whose 
 - The house style: the rules every scene follows
 - What we took from whom
 - The kit: `helpers/broll/`
-- Session capture: real work on screen
+- Live capture: the real window on screen
 - Whiteboard scenes
 - The weekly loop and the feedback ledger
 
@@ -20,7 +20,7 @@ Started November 26, 2026, from a frame-by-frame teardown of two creators whose 
 3. **Something new arrives about every 2 seconds** and the scene itself changes about every 3 to 10. A stretch where nothing moves for 5 seconds is a gap to fill with the next spoken beat. Each new element lands on the word that names it (find the word's start in the transcript, start the entrance there).
 4. **Entrances blur in** (`BK.enter`, 0.3 s, ease-out). Strokes draw on. Nothing pops in from nothing, nothing bounces on UI. A held frame drifts in slowly (`BK.drift`, about 0.5 to 0.8% a second), and a held diagram keeps a small loop running (`BK.flow`).
 5. **Things travel instead of cutting.** When the story moves something (the checks into the cloud), animate that move. Cut only when the scene changes topic.
-6. **Show the real thing when Chris mentions it.** A real Claude Code session (session capture), a real document page with the passage highlighted or underlined as he reads it, a real number he said. A drawn stand-in is second best. Every real source carries its pill in the window bar: what it is and its date.
+6. **Show the real thing when Chris mentions it.** The real Claude Code window or artifact, filmed (live capture), a real document page with the passage highlighted or underlined as he reads it, a real number he said. A drawn stand-in is second best. Every real source carries its pill in the window bar: what it is and its date.
 7. **Callouts lift and dim.** To point at one line of a capture, lift it out enlarged with an orange rim while the rest dims to about 45% (`BK.popout`), then sweep the highlighter behind the words as he says them. Camera pushes (`BK.camera`) are for whiteboards and wide screen recordings.
 8. **Every number on screen is one Chris says** (B1), no dashes or banned words on screen (B2), nothing flashes by (B3), nothing sits under the head card (B5).
 9. **Warm beats stay on his face.** Stories about people, credit to a team, the turn into a pledge or a close. That one is judgment, so it stays prose.
@@ -36,6 +36,7 @@ Started November 26, 2026, from a frame-by-frame teardown of two creators whose 
 - The highlighter sweep behind key words in a lifted line (OMfU5iq8Eik 6:49).
 - One accent color and one orange keyword per line (nT_oMAIZ3P4 0:50, 6:02).
 - B-roll on screen for about 95% of the runtime with the face in a fixed corner card, something new every 2 s.
+- The whole app window, not a text card (at053oNEsgc, watched December 9, 2026): sidebar, composer and artifact pane all in frame on a desktop background, then one line lifted large over the dimmed app. His window looks redrawn, not filmed: the sidebar names match his sample's invented clients and the clocks read 9:41. That is inferred from frames. Ours is the real window.
 - A review loop where every round's comments teach the animation skill, and a "wildcard" rule that keeps palette and voice fixed while the scene shapes change (IMSYKloMFrE 12:06).
 
 Not taken: his palette, his fonts (Outfit, DOTO), the dot terrain, the serif chapter grid. Those are his brand.
@@ -58,7 +59,7 @@ A scene page is one HTML canvas where every frame is a pure function of time, so
 |---|---|
 | `BK.camera(g, t, keys, W, H)` | ease-in-out push and pan between keyframes `{t, x, y, z, dur}` |
 | `BK.frame(g, img, crop, box, o)` | a capture in a padded window with a title bar and 12 px corners |
-| `BK.typeLines(g, lines, map, K, p, bg)` | type a capture's real text in, line by line, from `layout.js` |
+| `BK.clip(dir, n, fps)` | play a filmed clip: `await clip.at(t)` in an async `seek` gives the frame at t seconds |
 | `BK.cursor(g, t, path)` | pointer that glides between points, with an orange ring on click |
 | `BK.popout(g, img, crop, from, to, k, W, H)` | lift a region out, enlarged, and dim the rest |
 | `BK.marker(g, rect, p)` | highlighter sweep, left to right |
@@ -72,17 +73,19 @@ Render with `SCENES=scenes.html node helpers/broll/render.js 3840 2160 30 out.mp
 
 **Before rendering**, `node helpers/broll/texts.js scenes.html texts.json`, then `python3 helpers/broll_lint.py texts.json --transcript <ep>-transcript.json --page scenes.html`. Fix every hit.
 
-## Session capture: real work on screen
+## Live capture: the real window on screen
 
-When Chris mentions work he did with Claude ("my Claude checked itself for the check"), find that session and show it. Never a screen recording, because a recording shows whatever was on screen.
+When Chris mentions work he did with Claude, film that window: the session in the Claude app, the artifact, the Notion page. `helpers/live_capture.py` makes every word on the page a grey bar except the lines the spec approves, films the one window, then reads every distinct frame back and deletes the clip if an unapproved word is legible.
 
-1. Find the session: `~/.claude/projects/<project>/<id>.jsonl`, searched by date and phrase. Read the turns around the moment.
-2. Write a spec: the session path, and for each turn to show, its timestamp prefix, role, and the exact excerpts to keep. Excerpts must be verbatim (the script refuses anything else), so a capture can trim real work but never invent it. Keep tool output out.
-3. `python3 helpers/session_capture.py spec.json out/` writes bare records (no cwd, ids or metadata), runs the privacy scan, renders with claude-replay 0.11.0 (MIT, es617/claude-replay) inside a no-network sandbox, and captures `session.png` at device scale 2 with `layout.js` (block and line boxes).
-4. The privacy scan stops on emails, home and Drive paths, Notion, Google and claude.ai links, phone numbers, SSN shapes, patient identifiers (MRN, DOB), key shapes, and any name in the private denylist. Point `"denylist"` in the spec (or `$BROLL_DENYLIST`) at the private list in the claude-skills repo, `plugins/serious-ai/hooks/session_capture_denylist.txt`, and add every new client or prospect to it. No PHI and no client data ever goes into a capture: pick sessions about Serious AI's own tooling.
-What lands on screen is a re-render of the session's verbatim text in a Claude Code style window, not a screenshot of the app. Say so if anyone asks, and keep the date pill so the source is clear.
+1. **Pick the page.** Sessions about Serious AI's own tooling, our own boards. Never a page about a client or a patient, bars or not. Claude Code sessions open at claude.ai/code, and `~/.claude/projects/<project>/<id>.jsonl` finds one by date and phrase.
+2. **Write the spec** next to the scene, in the private episode folder, never in this repo (it is public). Copy the two in `video-projects/2026-12-09-live-window-broll-sample/source/`. `labels` are whole menu items and buttons, `show` is passages, `moves` are the scrolls and clicks, `denylist` points at `plugins/serious-ai/hooks/session_capture_denylist.txt` in the claude-skills repo. Add every new client or prospect to that list. Approve a line only after reading it as a stranger would.
+3. **An artifact** (the Priority Desk) films as a copy, with no clicks: save its page and the docs it reads, `replay page.html docs/ out.html`, then `record spec.json out/ 15 out.html`. Ticks on camera stay in the copy, so they show how the board works. Don't present them as work that got done.
+4. **A signed-in page** (a Claude Code session, Notion) films in the signed-in Chrome: `serve spec.json` prints two snippets. Run the first in the tab, click the orange button twice, run the second once the pop-up loads, then start `record spec.json out/ 17` straight away. Close the pop-up and the tab after.
+5. **Filming stays on the leftmost screen** (the vertical one), where the window hangs off the outer edge and still films at its full 2400 px. Chris can keep working, but nothing may cover the whole window.
+6. **A rejected take** prints the word and keeps its frames in a temp folder. Look at them. Approve the line if it is safe, put a sliced header's y in `cuts`, or film again. Then delete that folder, since it can hold private text.
+7. **In the scene**, `BK.clip` the frames into `BK.frame` with the page's name and date in the bar, glide `BK.cursor` to what the clip clicks (the recording leaves the pointer out), then `BK.popout` one line and sweep `BK.marker` as Chris says it. Type sits largest at a `zoom` of about 1.75 on a session and 1.9 on the Desk.
 
-5. In the scene, `BK.frame` the capture, `BK.typeLines` it in, glide `BK.cursor` to the line, `BK.popout` the line and sweep `BK.marker` as Chris says it. Tag it with the session date in the eyebrow.
+What the frame check can miss: an unapproved word of three letters or fewer, a name spelled like an approved word ("Marks" beside "mark"), and a line sliced by an edge, which gets only the private scan. The bars are the main protection, so look at a contact sheet of every clip before it goes in a scene.
 
 For a screen recording Chris makes himself (a live demo), the open-source Screen Studio alternatives found on November 26, 2026 are OpenScreen (MIT, about 40,000 stars, macOS, Windows, Linux) and Reframed (MIT, macOS, spring-smoothed cursor, click-cluster auto-zoom). Both are desktop apps for recording, not for this pipeline.
 
@@ -109,10 +112,12 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | November 16, 2026 | Ep 334 | Content stays inside the left 1560 of 1920 so the head card covers nothing | Ep 334 `prepared.json` (house practice, not a quoted comment) | B5 |
 | November 25, 2026 | Ep 335 | Every number on screen is one Chris says on camera | Ep 335 README (house practice) | B1 |
 | November 25, 2026 | Ep 335 | The warm beats stay on his face | Ep 335 README (house practice) | House style 9 (judgment) |
-| November 26, 2026 | standing | Show the real work when he mentions it, never client data or PHI | Chris, the brief for this upgrade | Session capture, `session_scan.py` |
+| November 26, 2026 | standing | Show the real work when he mentions it, never client data or PHI | Chris, the brief for this upgrade | Live capture, `session_scan.py` |
 | November 26, 2026 | standing | No em dashes or banned words, brand colors and fonts only | Chris's voice rules and the brand skill | B2, B4 |
 | December 2, 2026 | Ep 334 sample | On a session capture, pop the key line out over the dimmed window instead of zooming the camera. Camera zoom stays for screen recordings | Chris, approving the sample | House style 7 |
 | December 2, 2026 | Ep 334 sample | Whiteboards on light paper (the newsletter look) for systems and flows, the navy stage for numbers, quotes and captures | Chris, approving the sample | Whiteboard scenes |
-| December 2, 2026 | Ep 334 sample | A session insert is a re-render of the session's verbatim text, not a screenshot of the app | Chris, approving the sample | Session capture |
+| December 2, 2026 | Ep 334 sample | A session insert is a re-render of the session's verbatim text, not a screenshot of the app | Chris, approving the sample | Replaced December 9, 2026 |
 | December 3, 2026 | Ep 336 | On a how-to episode, the B-roll walks the steps in real Claude work (session captures of each step as he names it), built after recording from the transcript, never before | Chris, Ep 336 "podcast in" message | Routine 5B.b, house style 6 |
 | December 3, 2026 | Ep 336 | When he names a link (a repo, Serious AI News), put the URL on screen as a card while he says it, and keep it in the show notes and a pinned comment, since video text can't be clicked | Chris, Ep 336 | House style 11 |
+| December 9, 2026 | Ep 336 | The Claude footage "wasn't our system". Show the real thing (sessions, the Desk, routines, tasks closing) with anything private covered | Chris, the brief for live capture | Live capture, `live_capture.py` |
+| December 9, 2026 | live capture sample | Keep filming windows on the vertical screen, off the main working screens | Chris, watching the tests | `spot` in `live_capture.py`, with a test |

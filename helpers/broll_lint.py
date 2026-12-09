@@ -10,7 +10,7 @@ on an episode is mechanical, it becomes a rule here with a test, not a line of p
   B1  every number on screen is one the speaker says within --window seconds (dates are exempt)
   B2  on-screen text carries no em or en dash and no banned word
   B3  no string flashes on screen for less than --min-hold seconds
-  B4  the page uses only brand colors (plus the capture theme) and only Montserrat and Inter
+  B4  the page uses only brand colors and only Montserrat and Inter
   B5  no text lands under the head card (top right, 1565..1905 x 170..510 on a 1920x1080 frame)
 """
 import argparse
@@ -96,7 +96,7 @@ def spans(frames, step):
     return seen
 
 
-def lint(texts, words=None, page_html=None, window=20.0, min_hold=1.0, allow=(), theme_colors=()):
+def lint(texts, words=None, page_html=None, window=20.0, min_hold=1.0, allow=()):
     problems = []
     step = texts.get("step", 0.25)
     sp = spans(texts["frames"], step)
@@ -124,7 +124,7 @@ def lint(texts, words=None, page_html=None, window=20.0, min_hold=1.0, allow=(),
     for s, t in under.items():
         problems.append(("B5", s, f"text under the head card at {t:.2f}s"))
     if page_html is not None:
-        ok = {c.upper() for c in BRAND | set(theme_colors)}
+        ok = {c.upper() for c in BRAND}
         for c in set(re.findall(r"#[0-9A-Fa-f]{6}\b", page_html)):
             if c.upper() not in ok:
                 problems.append(("B4", c, "color outside the brand palette"))
@@ -146,8 +146,7 @@ def main(argv=None):
     texts = json.load(open(a.texts))
     words = json.load(open(a.transcript))["words"] if a.transcript else None
     page = open(a.page, encoding="utf-8").read() if a.page else None
-    theme = json.load(open(os.path.join(HERE, "broll", "claude-dark.json")))
-    probs = lint(texts, words, page, a.window, a.min_hold, a.allow, [v for v in theme.values() if str(v).startswith("#")])
+    probs = lint(texts, words, page, a.window, a.min_hold, a.allow)
     for rule, what, why in probs:
         print(f"{rule}  {why}: {what}")
     print(f"{len(probs)} problem(s)" if probs else "clean")
