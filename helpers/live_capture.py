@@ -105,7 +105,8 @@ def serve(spec):
     ship = "<script>opener.postMessage({bk:%s},'*');close()</script>" % json.dumps(reveal_js(spec)).replace("</", "<\\/")
     print("1) run in the tab, then click the orange button twice, 2 seconds apart (the first click fetches the script, the second opens the window):\n" + OPEN_JS % {"port": PORT, "left": side()[0] + SIZE[0] - 1040, "top": side()[1]}, flush=True)
     print("2) once the pop-up has loaded, run this, and start `record` as soon as it returns. Passages listed under play.lost aren't near the first one:\n" + RUN_JS % 5, flush=True)
-    threading.Thread(target=lambda: park(wait_window(spec, 1200)), daemon=True).start()
+    old = {w["id"] for w in windows()}
+    threading.Thread(target=lambda: (whisk(old, spec.get("app", "Google Chrome")), park(wait_window(spec, 6000, .1))), daemon=True).start()
     server({"/ship": ship}, port=PORT).serve_forever()
 
 
@@ -236,8 +237,10 @@ def replay(page, docs, out):
         data[os.path.relpath(f, docs)[:-5]] = d["data"] if isinstance(d.get("data"), dict) else d
     stub = """<script>(()=>{const D=%s,L={};const snap=p=>({exists:p in D,id:p.split('/').pop(),data:()=>D[p]&&JSON.parse(JSON.stringify(D[p]))});
 const doc=p=>({get:async()=>snap(p),onSnapshot(f){(L[p]=L[p]||[]).push(f);setTimeout(()=>f(snap(p)));return()=>{}},
-set:async d=>{D[p]=d;(L[p]||[]).forEach(f=>f(snap(p)))},update:async d=>{D[p]=Object.assign({},D[p],d);(L[p]||[]).forEach(f=>f(snap(p)))}});
-window.claude={use:async n=>n==='db'?{doc}:null}})()</script>""" % json.dumps(data).replace("</", "<\\/")
+set:async d=>{D[p]=d;fire(p)},update:async d=>{D[p]=Object.assign({},D[p],d);fire(p)}});
+const all=c=>{const docs=Object.keys(D).filter(p=>p.slice(0,p.lastIndexOf('/'))===c).map(snap);return{docs,metadata:{fromCache:false},size:docs.length,empty:!docs.length,forEach:f=>docs.forEach(f)}},fire=p=>{const c=p.slice(0,p.lastIndexOf('/'));(L[p]||[]).forEach(f=>f(snap(p)));(L[c]||[]).forEach(f=>f(all(c)))};
+const collection=c=>({doc:i=>doc(c+'/'+i),get:async()=>all(c),onSnapshot(f){(L[c]=L[c]||[]).push(f);setTimeout(()=>f(all(c)));return()=>{}}});
+window.claude={use:async n=>n==='db'?{doc,collection}:null}})()</script>""" % json.dumps(data).replace("</", "<\\/")
     with open(page, encoding="utf-8") as f:
         html = f.read()
     m = re.search(r"<head[^>]*>", html)
@@ -259,8 +262,14 @@ def windows():
     return [json.loads(line) for line in subprocess.run([tool(), "windows"], check=True, capture_output=True, text=True).stdout.splitlines()]
 
 
+def titled(title, name):
+    """macOS shortens a long title in the middle ("live-artifact-hq: mention …t #324"), so compare the part before the dots."""
+    head, dots, _ = title.lower().partition("…")
+    return name.lower() in title.lower() or bool(dots and len(head) > 8 and (name.lower().startswith(head.strip()) or name.lower() in head))
+
+
 def find_window(name, app="Google Chrome"):
-    hits = [w for w in windows() if w["app"] == app and name.lower() in w["title"].lower()]
+    hits = [w for w in windows() if w["app"] == app and titled(w["title"], name)]
     if len(hits) != 1:
         raise ValueError(f"{len(hits)} {app} windows titled like {name!r}, need exactly one")
     return hits[0]
@@ -282,7 +291,7 @@ def side():
 
 def park(win):
     """Move, size and raise one window without touching the keyboard focus. Chrome stops painting a window that others cover completely."""
-    (x, y), name = side(), json.dumps(win["title"], ensure_ascii=False)
+    (x, y), name = side(), json.dumps(win["title"].partition("…")[0].strip() or win["title"], ensure_ascii=False)
     script = f"""tell application "System Events" to tell (first process whose unix id is {win['pid']})
 set position of (first window whose name contains {name}) to {{{x}, {y}}}
 set size of (first window whose name contains {name}) to {{{SIZE[0]}, {SIZE[1]}}}
@@ -300,11 +309,25 @@ end tell"""
     raise RuntimeError(f"can't park the window: {why} (if it says not allowed: System Settings, Privacy, Accessibility)")
 
 
-def wait_window(spec, tries=40):
+def whisk(old, app, tries=12000):
+    """Chrome opens the pop-up on the main screen whatever left= says. Move it to the side screen as soon as it exists, before its title loads."""
+    x, y = side()[0] + SIZE[0] - 1040, side()[1]
+    for _ in range(tries):
+        new = [w for w in windows() if w["app"] == app and w["id"] not in old and w["w"] >= 900]
+        if new:
+            w = new[0]
+            at = f"{{{int(w['x'])}, {int(w['y'])}}}"
+            subprocess.run(["osascript", "-e", f'tell application "System Events" to tell (first process whose unix id is {w["pid"]}) to set position of (first window whose position is {at}) to {{{x}, {y}}}'],
+                           capture_output=True, timeout=20)
+            return
+        time.sleep(.05)
+
+
+def wait_window(spec, tries=40, nap=.5):
     for _ in range(tries):
         with contextlib.suppress(ValueError):
             return find_window(spec["window"], spec.get("app", "Google Chrome"))
-        time.sleep(.5)
+        time.sleep(nap)
     raise RuntimeError(f"no window titled {spec['window']!r} opened")
 
 

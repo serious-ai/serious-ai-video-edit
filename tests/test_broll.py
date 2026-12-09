@@ -1,6 +1,8 @@
 import importlib.util
 import json
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,6 +81,12 @@ class LiveCaptureTests(unittest.TestCase):
         self.assertEqual((-2400, 60), live.spot([main, tall]))
         self.assertEqual((0, 60), live.spot([main]))
 
+    def test_shortened_title_still_parks(self):
+        # Ep 337: macOS shortened a long page title, nothing matched, and the pop-up sat on the main screen
+        self.assertTrue(live.titled("live-artifact-hq: mention Install …t #324 · owner/repo", "live-artifact-hq: mention Install as app"))
+        self.assertTrue(live.titled("Claude Code", "claude code"))
+        self.assertFalse(live.titled("Inbox … mail", "live-artifact-hq"))
+
     def test_a_blank_window_is_not_a_clean_one(self):
         with self.assertRaises(RuntimeError):
             live.judge([], SPEC)
@@ -108,6 +116,22 @@ class LiveCaptureTests(unittest.TestCase):
             out = Path(d, "out.html").read_text()
         self.assertIn("<title>Desk</title></head><body>x</body></html>", out)
         self.assertEqual(1, out.count("</script>"))
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_replay_serves_a_collection(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "docs", "runs"))
+            for n in ("a", "b"):
+                with open(os.path.join(d, "docs", "runs", n + ".json"), "w") as f:
+                    json.dump({"data": {"name": n}}, f)
+            with open(os.path.join(d, "page.html"), "w") as f:
+                f.write("<html><head></head><body></body></html>")
+            live.replay(os.path.join(d, "page.html"), os.path.join(d, "docs"), os.path.join(d, "out.html"))
+            stub = Path(d, "out.html").read_text().split("<script>")[1].split("</script>")[0]
+        js = "globalThis.window=globalThis;" + stub + """;(async()=>{const c=(await window.claude.use('db')).collection('runs');
+await c.doc('a').update({seen:1});const s=await c.get();console.log(JSON.stringify(s.docs.map(x=>[x.id,x.data()])))})()"""
+        out = subprocess.run(["node", "-e", js], check=True, capture_output=True, text=True).stdout
+        self.assertEqual([["a", {"name": "a", "seen": 1}], ["b", {"name": "b"}]], sorted(json.loads(out)))
 
 
 def frames(*pairs, step=0.25):
