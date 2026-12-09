@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -15,7 +16,7 @@ def load(name):
 
 
 scan = load("session_scan")
-capture = load("session_capture")
+live = load("live_capture")
 lint = load("broll_lint")
 
 
@@ -39,33 +40,74 @@ class SessionScanTests(unittest.TestCase):
         self.assertTrue(any(scan.scan_text(t) for t in texts))
 
 
-class SessionCaptureTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.NamedTemporaryFile("w", suffix=".jsonl", delete=False)
-        rows = [
-            {"type": "user", "timestamp": "2026-11-16T16:48:58.829Z", "cwd": "/Users/someone/private",
-             "message": {"role": "user", "content": "Can you still do it locally? Also email jane@x.org"}},
-            {"type": "assistant", "timestamp": "2026-11-16T16:54:35.876Z",
-             "message": {"role": "assistant", "content": [{"type": "text", "text": "Yes. Cloud threads get none of the hooks."}]}},
-        ]
-        self.tmp.write("".join(json.dumps(r) + "\n" for r in rows))
-        self.tmp.close()
+SPEC = {"labels": ["Priority Desk", "Scheduled"], "show": [
+    "Algorithm spot check: one gate trips. This change adds a check and removes nothing, so it's decision 1.",
+    "Covering set too would have blocked tonight's end-of-day run."]}
 
-    def spec(self, excerpt):
-        return {"session": self.tmp.name, "keep": [
-            {"at": "2026-11-16T16:48:58", "role": "user", "excerpts": ["Can you still do it locally?"]},
-            {"at": "2026-11-16T16:54:35", "role": "assistant", "excerpts": [excerpt]}]}
 
-    def test_keeps_only_excerpts_and_no_metadata(self):
-        recs = capture.build_capture(self.spec("Cloud threads get none of the hooks."))
-        blob = json.dumps(recs)
-        self.assertNotIn("jane@x.org", blob)
-        self.assertNotIn("/Users/", blob)
-        self.assertEqual(recs[1]["parentUuid"], recs[0]["uuid"])
+def seen(*lines, n=2):
+    return [{"text": t, "file": "0.jpg"} for t in SPEC["show"]] + [{"text": t, "file": f"{i}.jpg"} for t in lines for i in range(n)]
 
-    def test_refuses_text_that_is_not_verbatim(self):
+
+class LiveCaptureTests(unittest.TestCase):
+    def test_approved_text_passes_with_ocr_misreads(self):
+        self.assertEqual({}, live.judge(seen("PriorityDesk", "Algorihm spot checki one gate trips. This change ads a check",
+                                             "Covering set too would have blocked tonight'slend-of-day run"), SPEC))
+
+    def test_a_name_nobody_approved_fails(self):
+        for line in ("Jordan Alvarez", "Alvarez Family Dental", "Algorithm spot check: Alvarez one gate trips",
+                     "Andre",  # its letters sit inside "check and removes"
+                     "Thang"):  # one letter away from part of "change", not from a whole word
+            self.assertTrue(live.judge(seen(line), SPEC), line)
+
+    def test_smear_in_one_frame_passes_but_a_denylisted_name_does_not(self):
+        self.assertEqual({}, live.judge(seen("TIACUTE NUCTTIIOLO", n=1), SPEC))
+        self.assertTrue(live.judge(seen("ACM", n=1), SPEC, ["ACM"]))
+        self.assertTrue(live.judge(seen("pat@example.com", n=1), SPEC))
+
+    def test_a_second_read_clears_a_garble_but_not_a_name(self):
+        self.assertEqual({}, live.judge(seen("nove ands bobkes"), SPEC, again=lambda r: ["Covering set too"]))
+        self.assertTrue(live.judge(seen("Alvarez Dental"), SPEC, again=lambda r: ["Alvarez Dentol"]))
+        self.assertTrue(live.judge(seen("Alvarez", n=1), SPEC, ["Alvarez"], again=lambda r: ["Priority Desk"]))
+
+    def test_cyrillic_look_alikes_read_as_latin(self):
+        self.assertEqual({}, live.judge(seen("Рriоritу Dеsk"), SPEC))
+        self.assertTrue(live.judge(seen("Асmе", n=1), SPEC, ["Acme"]))
+
+    def test_films_on_the_leftmost_screen_without_spilling_right(self):
+        main, tall = {"x": 0, "y": 0, "w": 2560, "h": 1440}, {"x": -1080, "y": 0, "w": 1080, "h": 1920}
+        self.assertEqual((-2400, 60), live.spot([main, tall]))
+        self.assertEqual((0, 60), live.spot([main]))
+
+    def test_a_blank_window_is_not_a_clean_one(self):
+        with self.assertRaises(RuntimeError):
+            live.judge([], SPEC)
+
+    def test_a_sliced_line_is_only_scanned_for_private_words(self):
+        rows = seen() + [{"text": t, "file": f"{i}.jpg", "box": [0, 60, 90, 12], "h": 1000} for t in ("thernultind", "Acme") for i in range(3)]
+        self.assertEqual({"thernultind", "Acme"}, set(live.judge(rows, SPEC)))
+        self.assertEqual({"Acme"}, set(live.judge(rows, {**SPEC, "cuts": [64]}, ["Acme"])))
+
+    def test_spec_with_a_private_line_stops_and_needs_a_denylist(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".txt") as f:
+            f.write("Alvarez\n")
+            f.flush()
+            hits = live.check_spec({"labels": [], "show": ["Call Alvarez today"], "denylist": f.name})
+        self.assertEqual("denylist", hits[0][0])
         with self.assertRaises(ValueError):
-            capture.build_capture(self.spec("Cloud threads get all of the hooks."))
+            live.check_spec({"labels": [], "show": ["x"], "denylist": "/nope"})
+
+    def test_replay_keeps_the_page_and_escapes_the_data(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "docs", "plan"))
+            with open(os.path.join(d, "docs", "plan", "current.json"), "w") as f:
+                json.dump({"data": {"headline": "</script>hi"}}, f)
+            with open(os.path.join(d, "page.html"), "w") as f:
+                f.write("<html><head><title>Desk</title></head><body>x</body></html>")
+            self.assertEqual(["plan/current"], live.replay(os.path.join(d, "page.html"), os.path.join(d, "docs"), os.path.join(d, "out.html")))
+            out = Path(d, "out.html").read_text()
+        self.assertIn("<title>Desk</title></head><body>x</body></html>", out)
+        self.assertEqual(1, out.count("</script>"))
 
 
 def frames(*pairs, step=0.25):

@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1200);
   const dur = (await ev('window.ready.then(()=>window.DUR)')).value, frames = [];
   for (let ct = 0; ct < dur; ct += +step) {
-    const r = await ev(`(()=>{window.__texts.clear();seek(${ct});return{t:window.rawAt?rawAt(${ct}):${ct},texts:[...window.__texts].map(([s,box])=>({s,box}))}})()`);
+    const r = await ev(`(async()=>{window.__texts.clear();await seek(${ct});return{t:window.rawAt?rawAt(${ct}):${ct},texts:[...window.__texts].map(([s,box])=>({s,box}))}})()`);
     if (r.exceptionDetails || !r.value) throw new Error('seek failed at ' + ct);
     frames.push(r.value);
   }
