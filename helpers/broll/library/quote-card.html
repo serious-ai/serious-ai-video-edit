@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Quote card</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Quote card: someone's words beside an orange bar, the line that matters in orange. From Ep 335, stretch 13, and Ep 336, stretches 10, 24 and 27.
+BK.scene({
+  start: 0, end: 8, at: .2,
+  label: 'WHAT THEY TOLD US',
+  quote: [                       // one or two parts, each as it is said
+    { text: '"We had the tool for a year before anyone asked what it was for."', at: .6 },
+    { text: '"Then it got useful."', at: 3.6 },
+  ],
+  who: { text: 'Sample speaker, sample event, December 10, 2026', at: 1.4 },   // say so here if it is a paraphrase
+}, (t, IN, { g, CX, txt, lines, E, L, ORANGE, WHITE, MUTED }) => {
+  const z = 62, lh = z * 1.22, gap = 56, o = { it: 1 }, parts = IN.quote.map(q => ({ ...q, ls: lines(q.text, z, 1180, o) }));
+  const h = parts.reduce((s, p) => s + p.ls.length * lh, 0) + gap * (parts.length - 1), top = 500 - h / 2;
+  L(t, IN.at, IN.label, 64, 66, 26, { w: 700, c: ORANGE, al: 'left' });
+  E(t, IN.at, () => { g.fillStyle = ORANGE; g.fillRect(140, top - 44, 10, h + 88); });
+  let y = top;
+  parts.forEach((p, i) => { const y0 = y; E(t, p.at, () => p.ls.forEach((s, k) => txt(s, CX + 20, y0 + lh * (k + .5), z, { ...o, c: i ? ORANGE : WHITE }))); y += p.ls.length * lh + gap; });
+  L(t, IN.who.at, IN.who.text, CX + 20, top + h + 120, 34, { f: 'I', w: 600, c: MUTED });
+});
+</script>

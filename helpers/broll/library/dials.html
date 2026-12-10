@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>Dials</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Dials: the episode's parts as gauges, the one being discussed lit and sweeping up. From Ep 333, stretches 7 and 8.
+BK.scene({
+  start: 0, end: 6, at: .2,
+  title: 'Speed: how fast the work gets done',
+  lit: 0,                        // the dial being discussed, counting from 0
+  sweepAt: 1,
+  dials: [                       // 2 to 4. from and to run 0 to 1, and only the lit dial moves
+    { label: 'Speed', from: .3, to: .85 },
+    { label: 'Cost', from: .3 },
+    { label: 'Trust', from: .3 },
+  ],
+}, (t, IN, { g, CX, txt, E, L, ORANGE, WHITE, R5 }) => {
+  const n = IN.dials.length, R = n > 3 ? 130 : 170, step = Math.min(R * 2 + 130, 1400 / n);
+  L(t, IN.at, IN.title, CX, 200, 56, { w: 700 });
+  IN.dials.forEach((d, i) => E(t, IN.at + .1 + i * .15, () => {
+    const on = i === IN.lit, x = CX + (i - (n - 1) / 2) * step, y = 600, v = on ? BK.lerp(d.from, d.to, BK.ease(t - IN.sweepAt)) : d.from, an = Math.PI * (1 + v);
+    const arc = (to, col) => { g.strokeStyle = col; g.beginPath(); g.arc(x, y, R, Math.PI, to); g.stroke(); };
+    g.globalAlpha *= on ? 1 : .45; g.lineCap = 'round'; g.lineWidth = R * .16; arc(2 * Math.PI, 'rgba(169,182,198,.18)'); arc(an, on ? ORANGE : R5);
+    g.strokeStyle = g.fillStyle = WHITE; g.lineWidth = R * .05; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(an) * R * .78, y + Math.sin(an) * R * .78); g.stroke(); g.beginPath(); g.arc(x, y, R * .09, 0, 7); g.fill();
+    txt(d.label, x, y + R * .46, 46, { w: 700, c: on ? ORANGE : WHITE });
+  }));
+});
+</script>

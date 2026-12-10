@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>URL card</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// URL card: the exact address, underlined part by part as it is said (house style 11). From Ep 336, stretches 8, 21, 29 and 31, and Ep 337, stretch 26.
+BK.scene({
+  start: 0, end: 7, at: .3,
+  label: 'THE STARTER GUIDE',
+  url: ['example.com/', 'starter-guide'],   // one line, or two with the part to remember second
+  say: [{ part: 'example.com', at: 1.4 }, { part: 'starter-guide', at: 2.6 }],
+  note: { text: 'LINK IN THE SHOW NOTES', at: 4 },
+}, (t, IN, { g, CX, tw, fit, txt, rr, box, rule, E, L, ORANGE, WHITE, MUTED }) => {
+  const z = Math.min(...IN.url.map(s => fit(s, 84, 1300))), w = Math.max(820, ...IN.url.map(s => tw(s, z) + 150)), lh = z * 1.45, h = IN.url.length * lh + 165, x = CX - w / 2, y = 490 - h / 2;
+  E(t, IN.at, () => {
+    box(x, y, w, h, { r: 30, fill: 'rgba(13,28,55,.97)', line: ORANGE, lw: 3 });
+    g.save(); g.strokeStyle = ORANGE; g.lineWidth = 5; g.translate(x + 62, y + 62); g.rotate(-Math.PI / 4); rr(-26, -10, 30, 20, 10); g.stroke(); rr(-4, -10, 30, 20, 10); g.stroke(); g.restore();
+    txt(IN.label, x + 104, y + 62, 28, { w: 700, c: ORANGE, al: 'left' });
+    IN.url.forEach((s, i) => {
+      const yy = y + 115 + lh * (i + .5), x0 = CX - tw(s, z) / 2; txt(s, CX, yy, z, { c: i ? ORANGE : WHITE });
+      for (const p of IN.say) { const k = s.indexOf(p.part); if (k >= 0) rule(x0 + tw(s.slice(0, k), z), x0 + tw(s.slice(0, k + p.part.length), z), yy + z * .6, (t - p.at) / .6, 6); }
+    });
+  });
+  if (IN.note) L(t, IN.note.at, IN.note.text, CX, y + h + 90, 40, { c: MUTED });
+});
+</script>

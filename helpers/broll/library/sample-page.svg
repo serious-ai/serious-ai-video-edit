@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1240" font-family="Helvetica, Arial, sans-serif" fill="#2C2C2C">
+<rect width="2400" height="1240" fill="#FFFFFF"/>
+<text x="300" y="220" font-size="84" font-weight="700" textLength="856">A sample report page</text>
+<text x="300" y="300" font-size="36" fill="#888888" textLength="496">Stands in for a real public page</text>
+<g font-size="52">
+<text x="300" y="450" textLength="1719">Teams told us the tool was rarely the hard part. The hard part was knowing</text>
+<text x="300" y="530" textLength="1518">whether the answer it gave was right, and who was meant to look.</text>
+<text x="300" y="656" textLength="604">When the stakes are high,</text>
+<text x="919" y="656" textLength="717">check the first answer by hand.</text>
+<text x="300" y="780" textLength="1632">The teams that did this kept the tool. The teams that skipped it stopped</text>
+<text x="300" y="860" textLength="1410">using it, and most of them could not say exactly when or why.</text>
+<text x="300" y="1020" textLength="1604">A short list of past mistakes made the best test. It was already written,</text>
+<text x="300" y="1100" textLength="1512">and everyone agreed on what the right answer should have been.</text>
+</g></svg>

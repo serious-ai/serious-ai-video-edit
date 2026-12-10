@@ -16,14 +16,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   let id = 0; const wait = new Map();
   ws.addEventListener('message', m => { const d = JSON.parse(m.data); if (d.id && wait.has(d.id)) { wait.get(d.id)(d); wait.delete(d.id); } });
   const send = (method, params = {}) => new Promise(r => { const i = ++id; wait.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
-  const ev = async e => (await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true })).result.result;
+  const ev = async e => {
+    const { result: r } = await send('Runtime.evaluate', { expression: e, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(`page error in ${e.slice(0, 60)}: ${r.exceptionDetails.exception?.description || r.exceptionDetails.text}`);
+    return r.result;
+  };
   await send('Page.enable');
   await send('Page.navigate', { url: 'file://' + path.resolve(page) + '?w=1920&h=1080&texts=1' });
   await sleep(1200);
   const dur = (await ev('window.ready.then(()=>window.DUR)')).value, frames = [];
+  if (!(dur > 0)) throw new Error('the page has no window.DUR');
   for (let ct = 0; ct < dur; ct += +step) {
     const r = await ev(`(async()=>{window.__texts.clear();await seek(${ct});return{t:window.rawAt?rawAt(${ct}):${ct},texts:[...window.__texts].map(([s,box])=>({s,box}))}})()`);
-    if (r.exceptionDetails || !r.value) throw new Error('seek failed at ' + ct);
     frames.push(r.value);
   }
   fs.writeFileSync(out, JSON.stringify({ page: path.basename(page), step: +step, frames }, null, 1));

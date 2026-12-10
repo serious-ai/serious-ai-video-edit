@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Page quote</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Page quote: a real page in a window, one line lifted over it and highlighted as it is read. From Ep 337, stretches 8, 12 and 13.
+BK.scene({
+  start: 0, end: 8, at: .2,
+  head: ['THE REPORT SAYS', 'CHECK IT FIRST'],
+  page: 'kit/library/sample-page.svg',                  // a screenshot of the public page, 2400 px wide. Every box below is in its pixels.
+  source: 'Sample report · December 10, 2026',          // what the page is, and its date
+  view: [0, 1240],                                      // the part of the page in the window: top, height
+  lift: { box: [280, 594, 1376, 88], at: 2 },           // the line to lift out
+  marks: [{ box: [911, 606, 733, 64], at: 2.8, dur: 1.4 }],   // the words to highlight, as they are said
+}, (t, IN, { g, CX, E, head, R2 }) => {
+  const iw = IN.img.naturalWidth, k = 1432 / iw, [top, ih] = IN.view, b = IN.lift.box, w = Math.min(1340, 420 * b[2] / b[3]), h = w * b[3] / b[2];
+  E(t, IN.at, () => BK.frame(g, IN.img, [0, top, iw, ih], [64, 212, 1432, ih * k], { title: IN.source, chrome: R2, radius: 14, bar: 36 }), { rise: 24, dur: .4 });
+  const r = BK.popout(g, IN.img, b, [64 + b[0] * k, 212 + (b[1] - top) * k, b[2] * k, b[3] * k], [CX - w / 2, 600 - h / 2, w, h], (t - IN.lift.at) / .3, 1560, 1080);
+  if (r) { const u = r[2] / b[2]; g.save(); g.globalCompositeOperation = 'multiply'; for (const m of IN.marks) BK.marker(g, [r[0] + (m.box[0] - b[0]) * u, r[1] + (m.box[1] - b[1]) * u, m.box[2] * u, m.box[3] * u], (t - m.at) / m.dur); g.restore(); }
+  head(t, IN.at, IN.head);
+});
+</script>

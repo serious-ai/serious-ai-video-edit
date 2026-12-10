@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>Ladder</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Ladder: steps that climb, sketched on the whiteboard as each one is named. From Ep 336, stretch 2, and Ep 337, stretch 16.
+BK.scene({
+  start: 0, end: 6, at: .2,
+  title: ['THREE STEPS,', 'IN ORDER'],   // the second part gets the orange swoosh
+  hot: 0,                                // the step being discussed, counting from 0
+  steps: [                               // 3 to 5, short labels
+    { text: 'PICK IT', at: 1 },
+    { text: 'TEST IT', at: 2 },
+    { text: 'KEEP IT', at: 3 },
+  ],
+}, (t, IN, { CX, tw, fit, txt, E, L, pen, ORANGE, NAVY }) => {
+  const n = IN.steps.length, w = 1230 / n, s = IN.title.join(' '), z = fit(s, 64, 1300), x1 = CX + tw(s, z) / 2, x0 = x1 - tw(IN.title[1], z);
+  L(t, IN.at, s, CX, 170, z, { c: NAVY });
+  pen(t, IN.at + .5, 'swoosh', S => S.curve([[x0, 216], [(x0 + x1) / 2, 226], [x1, 210]], { stroke: ORANGE, strokeWidth: 7, roughness: 1.6 }), .5);
+  const size = Math.min(...IN.steps.map(q => fit(q.text, 58, w - 40)));
+  IN.steps.forEach((q, i) => {
+    const h = 170 + i * 300 / (n - 1), x = 165 + i * w;
+    pen(t, q.at - .1, 'step' + i, S => S.rect(x, 900 - h, w - 30, h, i === IN.hot ? { fill: ORANGE, fillStyle: 'hachure', hachureGap: 12, fillWeight: 2.4 } : {}), .5);
+    L(t, q.at, q.text, x + (w - 30) / 2, 850 - h, size, { c: NAVY });
+  });
+}, { paper: true });
+</script>
