@@ -182,5 +182,59 @@ class BrollLintTests(unittest.TestCase):
         self.assertEqual(sorted((r, w) for r, w, _ in probs), [("B4", "#6FA8DC"), ("B4", "fonts/Comic.ttf")])
 
 
+LIBRARY = HELPERS / "broll" / "library"
+CHROME = os.environ.get("CHROME") or next((c for c in (
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", shutil.which("google-chrome")) if c and os.path.exists(c)), None)
+
+
+def any_font():
+    """The brand fonts aren't in this repo. $BROLL_FONTS points at a folder with both, and any system TTF stands in without it."""
+    for d in ("/usr/share/fonts", "/System/Library/Fonts"):
+        hit = next(iter(sorted(Path(d).rglob("LiberationSans-Bold.ttf")) or sorted(Path(d).rglob("*.ttf"))), None)
+        if hit:
+            return hit
+    raise RuntimeError("no .ttf found to stand in for the brand fonts")
+
+
+# GitHub always has Chrome and node, so a missing one fails there instead of skipping the check.
+@unittest.skipUnless(os.environ.get("CI") or (CHROME and shutil.which("node")), "needs Chrome and node")
+class SceneLibraryTests(unittest.TestCase):
+    """Each shape runs in real Chrome the way an episode runs it: copied beside kit/ and fonts/."""
+
+    def sample(self, name, html, fonts=True):
+        with tempfile.TemporaryDirectory() as d:
+            os.symlink(HELPERS / "broll", os.path.join(d, "kit"))
+            os.mkdir(os.path.join(d, "fonts"))
+            for f in ("Montserrat.ttf", "Inter.ttf") if fonts else ():
+                own = os.environ.get("BROLL_FONTS")
+                os.symlink(Path(own, f) if own else any_font(), os.path.join(d, "fonts", f))
+            Path(d, name).write_text(html, encoding="utf-8")
+            run = subprocess.run(["node", "kit/texts.js", name, "out.json"], cwd=d, capture_output=True, text=True, timeout=120,
+                                 env={**os.environ, "CHROME": CHROME or ""})
+            return run, json.loads(Path(d, "out.json").read_text()) if run.returncode == 0 else None
+
+    def test_every_shape_draws_and_passes_the_lint(self):
+        shapes = sorted(LIBRARY.glob("*.html"))
+        self.assertTrue(shapes)
+        for shape in shapes:
+            with self.subTest(shape=shape.stem):
+                html = shape.read_text(encoding="utf-8")
+                run, texts = self.sample(shape.name, html)
+                self.assertEqual(0, run.returncode, run.stderr)
+                self.assertEqual([], lint.lint(texts, None, html))
+                held = [(x["s"], x["box"]) for x in texts["frames"][-2]["texts"]]
+                self.assertGreater(len(held), 1)
+                for i, (s, b) in enumerate(held):
+                    self.assertTrue(b[0] >= 0 and b[1] >= 0 and b[2] <= 1560 and b[3] <= 1080, f"{s} leaves the stage: {b}")
+                    for s2, c in held[i + 1:]:
+                        self.assertFalse(b[0] < c[2] and c[0] < b[2] and b[1] < c[3] and c[1] < b[3], f"{s} overlaps {s2}")
+
+    def test_a_broken_page_or_missing_font_fails_the_sampler(self):
+        html = (LIBRARY / "ladder.html").read_text(encoding="utf-8")
+        self.assertNotEqual(0, self.sample("x.html", html, fonts=False)[0].returncode)
+        self.assertNotEqual(0, self.sample("x.html", html.replace("BK.scene", "BK.nope"))[0].returncode)
+        self.assertNotEqual(0, self.sample("x.html", html.replace("IN.steps.forEach", "IN.gone.forEach"))[0].returncode)
+
+
 if __name__ == "__main__":
     unittest.main()

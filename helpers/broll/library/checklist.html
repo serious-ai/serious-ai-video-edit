@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Checklist</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Checklist: rows that arrive as they are said, then the line they add up to. From Ep 337, stretches 10 and 11, with the same rows in Eps 332, 333 and 335.
+BK.scene({
+  start: 0, end: 8, at: .2,
+  head: ['BEFORE YOU', 'TURN IT ON'],
+  rows: [                        // 3 to 5. hot marks the one that matters
+    { text: 'NAME WHO OWNS IT', at: 1 },
+    { text: 'WRITE DOWN WHAT IT CAN TOUCH', at: 2 },
+    { text: 'TEST IT ON LAST WEEK', at: 3, hot: true },
+    { text: 'DECIDE WHO CHECKS IT', at: 4 },
+  ],
+  payoff: { text: 'THEN LET IT RUN', at: 5.4 },
+}, (t, IN, { CX, fit, txt, box, check, E, L, head, ORANGE }) => {
+  const pitch = Math.min(190, 620 / IN.rows.length), h = pitch * .82, z = Math.min(...IN.rows.map(q => fit(q.text, h * .42, 1120)));
+  head(t, IN.at, IN.head);
+  IN.rows.forEach((q, i) => E(t, q.at, () => { const y = 190 + pitch * (i + .5); box(130, y - h / 2, 1300, h, { hot: q.hot }); check(205, y, 46, (t - q.at) / .3); txt(q.text, 280, y, z, { al: 'left' }); }));
+  L(t, IN.payoff.at, IN.payoff.text, CX, 930, 74, { c: ORANGE, w: 900 });
+});
+</script>

@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Triangle</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Triangle: three parts that hold each other up, each corner lit as it is explained. From Ep 332, stretches 4 and 26.
+// Use it only when the idea is a triangle. Three points by habit go in another shape (house style 10).
+BK.scene({
+  start: 0, end: 11, at: .2,
+  title: 'The Launch Triangle',
+  center: ['Your', 'LAUNCH'],
+  corners: [                     // top, right, left
+    { name: 'Plan', line: 'Write down what done looks like', at: 2 },
+    { name: 'Build', line: 'Make the smallest version that works', at: 4 },
+    { name: 'Check', line: 'Prove it on the last bad example', at: 6 },
+  ],
+  done: 8.4,                     // every corner gets its check mark
+}, (t, IN, { g, fit, txt, lines, check, E, L, ORANGE, WHITE, MUTED, R2, R5 }) => {
+  const x = 420, y = 600, R = 300, P = [[x, y - R], [x + R * .95, y + R * .68], [x - R * .95, y + R * .68]], end = t >= IN.done, now = end ? -1 : IN.corners.filter(c => t >= c.at).length - 1;
+  const along = u => { const i = Math.floor(u) % 3, a = P[i], b = P[(i + 1) % 3], q = u % 1; return [BK.lerp(a[0], b[0], q), BK.lerp(a[1], b[1], q)]; };
+  L(t, IN.at, IN.title, x, 110, 50, { w: 700, maxw: 720 });
+  const p = 3 * BK.ease((t - IN.at - .3) / 1.4);
+  if (p > 0) { g.save(); g.strokeStyle = R5; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...P[0]); for (let i = 1; i <= 3; i++) if (p >= i) g.lineTo(...P[i % 3]); if (p < 3) g.lineTo(...along(p)); g.stroke(); g.restore(); }
+  E(t, IN.at + 1.4, () => { txt(IN.center[0], x, y + 36, 38, { w: 700, c: MUTED }); txt(IN.center[1], x, y + 88, 50); });
+  if (p >= 3 && !end) { const [dx, dy] = along((t - IN.at) / 2 % 3); g.fillStyle = ORANGE; g.beginPath(); g.arc(dx, dy, 9, 0, 7); g.fill(); }
+  IN.corners.forEach((c, i) => {
+    const on = i === now, a = on || end ? 1 : .45, yy = 290 + i * 220;
+    E(t, c.at, () => {
+      g.fillStyle = on || end ? ORANGE : R2; g.strokeStyle = on || end ? ORANGE : R5; g.lineWidth = 3; g.beginPath(); g.arc(...P[i], 40, 0, 7); g.fill(); g.stroke();
+      txt(c.name, P[i][0], P[i][1] + (i ? 76 : -72), fit(c.name, 38, 190, { w: 700 }), { w: 700 });
+      check(...P[i], 34, (t - IN.done - i * .3) / .3, WHITE);
+      txt(c.name, 850, yy, 46, { w: 700, al: 'left', c: on ? ORANGE : WHITE, a });
+      lines(c.line, 36, 620, { f: 'I', w: 600 }).forEach((s, k) => txt(s, 850, yy + 60 + k * 46, 36, { f: 'I', w: 600, al: 'left', a }));
+    });
+  });
+});
+</script>

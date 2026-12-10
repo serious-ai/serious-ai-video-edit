@@ -30,6 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await sleep(1200);
   const rd = await evalJs('window.ready.then(()=>window.DUR)');
   const dur = rd.result.result.value;
+  if (!(dur > 0)) throw new Error('the page did not load: ' + (rd.result.exceptionDetails?.exception?.description || 'no window.DUR'));
 
   const shot = async (t, q = 93) => {
     const ex = await evalJs(`seek(${t})`);

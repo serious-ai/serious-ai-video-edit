@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Headline stack</title><body>
+<script src="kit/vendor/rough.js"></script><script src="kit/broll-kit.js"></script>
+<script>
+// Headline stack: big left-aligned lines, the last one orange and underlined. From Ep 336, stretches 1 and 30.
+BK.scene({
+  start: 0, end: 6,
+  lines: [                       // 2 to 4 lines, the payoff last
+    { text: 'THE FASTEST WAY', at: .3 },
+    { text: 'TO LEARN IT', at: 1.2 },
+    { text: 'IS TO SHIP IT', at: 2.3 },
+  ],
+}, (t, IN, { tw, fit, L, rule, ORANGE }) => {
+  const n = IN.lines.length - 1, last = IN.lines[n], big = { al: 'left', w: 900, c: ORANGE };
+  const z = Math.min(...IN.lines.map(l => fit(l.text, 104, 1340))), zl = fit(last.text, z * 1.23, 1340, big), y = 540 - n * z * .62;
+  IN.lines.slice(0, n).forEach((l, i) => L(t, l.at, l.text, 110, y + i * z * 1.17, z, { al: 'left' }));
+  const yl = y + n * z * 1.17 + z * .15;
+  L(t, last.at, last.text, 110, yl, zl, big);
+  rule(110, 110 + tw(last.text, zl, big), yl + zl * .67, (t - last.at - .5) / .6);
+});
+</script>

@@ -9,6 +9,7 @@ Started November 26, 2026, from a frame-by-frame teardown of two creators whose 
 - The house style: the rules every scene follows
 - What we took from whom
 - The kit: `helpers/broll/`
+- The scene library: shapes Chris has approved, ready to fill
 - Live capture: the real window on screen
 - Whiteboard scenes
 - The weekly loop and the feedback ledger
@@ -67,11 +68,40 @@ A scene page is one HTML canvas where every frame is a pure function of time, so
 | `BK.enter(g, t, t0, draw)` | blur-in entrance |
 | `BK.drift(g, t, t0, cx, cy)` | slow push-in on a held frame |
 | `BK.flow(g, t, p0, mid, p2)` | dots travelling a connector while a diagram holds |
+| `BK.scene(inputs, draw, o)` | one scene on the brand stage: canvas, fonts, background, fades, drift and clock are done. The library shapes run on it |
 | `BK.sketch(seed)` + `BK.ink(g, shape, p)` | rough.js shapes with a fixed seed, drawn stroke by stroke |
 
 Render with `SCENES=scenes.html node helpers/broll/render.js 3840 2160 30 out.mp4 [t0 t1]` (split long tracks into four parallel chunks and join them with ffmpeg concat, `-c copy`), or `... still 12,40 prefix` for stills. Fonts come from `Serious AI/Media and Assets/Claude Design/` (Montserrat and Inter variable TTFs) into the page's `fonts/`.
 
 **Before rendering**, `node helpers/broll/texts.js scenes.html texts.json`, then `python3 helpers/broll_lint.py texts.json --transcript <ep>-transcript.json --page scenes.html`. Fix every hit.
+
+## The scene library
+
+`helpers/broll/library/` holds one file per scene shape Chris has approved in a shipped episode (started December 10, 2026, Chris: "If it just makes sense to start building a library, just go ahead and do so"). Fill a shape instead of redrawing it. The gate approves an episode's B-roll as a whole, so the dates below are episode approvals.
+
+| File | Use it for | From | Approved |
+|---|---|---|---|
+| `headline-stack.html` | a line worth reading whole, payoff last in orange | Ep 336, stretches 1 and 30 | Gate, December 3, 2026 |
+| `url-card.html` | a link he names, underlined as he says it | Eps 336 and 337 | Gates, December 3 and 9, 2026 |
+| `quote-card.html` | someone's words, with who and when | Eps 335 and 336 | Gates, November 25 and December 3, 2026 |
+| `page-quote.html` | a real public page with one line lifted and highlighted | Ep 337, stretches 8, 12 and 13 | Gate, December 9, 2026 |
+| `dials.html` | the episode's parts, one lit | Ep 333, stretches 7 and 8 | Gate, November 11, 2026 |
+| `ladder.html` | steps in order, or something that climbs | Ep 336, stretch 2, and Ep 337, stretch 16 | Gates, December 3 and 9, 2026 |
+| `scoreboard.html` | two numbers side by side | Ep 337, stretch 20 | Gate, December 9, 2026 |
+| `triangle.html` | three parts that hold each other up | Ep 332, stretches 4 and 26 | Shipped November 5, 2026, after Chris's gate |
+| `bars.html` | two or three amounts on one scale | Ep 337, stretch 14 | Gate, December 9, 2026 |
+| `checklist.html` | rows that add up to a point | Ep 337, stretches 10 and 11 | Gate, December 9, 2026 |
+
+**Fill one.**
+
+1. Copy the file into the episode's scene folder, beside `kit/` and `fonts/` (`Montserrat.ttf` and `Inter.ttf`).
+2. Change only the inputs at the top. `start`, `end` and every `at` are seconds on the raw recording clock, so each `at` is the start of the word that names the thing. Every word and number is a sample until you replace it.
+3. Several filled shapes can share one page. Paste each `BK.scene(...)` call after the last and they play back to back. If a cut lands inside a scene, render the two sides as separate ranges.
+4. Run the lint, then render, with the commands above. At 1080x1060 the same file renders the vertical.
+
+Pick the shape that fits the point, never the same one by habit (house style 10). When none fits, draw a new scene on `BK.scene`.
+
+**A new shape joins only after Chris approves it at the gate** and the episode ships. Then strip its words to samples, add the file and its row here. `tests/test_broll.py` runs every file in the folder in Chrome and fails on a script error, a lint hit, text off the stage or text on text.
 
 ## Live capture: the real window on screen
 
