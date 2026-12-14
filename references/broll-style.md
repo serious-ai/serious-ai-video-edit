@@ -4,6 +4,18 @@ How Serious AI builds podcast B-roll, why, and how it gets better every week. Ge
 
 Started November 26, 2026, from a frame-by-frame teardown of two creators whose B-roll keeps improving week over week. The full teardowns, with timestamps, sit beside this file in `teardowns/`. RoboNuggets (Jay E) builds his with a paid tool called Rubric and a Claude skill he calls "animate", and a review screen in his own videos shows a "Teach my /animate" toggle beside the comments on each clip (IMSYKloMFrE 8:55). The feedback ledger at the bottom of this file is our version of that loop.
 
+## Who builds what (Chris, December 14, 2026)
+
+B-roll is built in OpenAI, not Claude: "We should pretty much handle all B-roll within ChatGPT," apart from live capture of our own Claude work.
+
+| Piece | Built by |
+|---|---|
+| Scene pages (library fills, new shapes, whiteboards, 3D sets) | GPT-6.3 Astra in Codex: `npx --yes @openai/codex@latest exec -m gpt-6.3-astra -s workspace-write -C <scene folder> "<brief>"`, signed in with Chris's ChatGPT account through `~/.codex`. The copy bundled in the ChatGPT app was 0.171 on December 14, 2026 and refused 6.3, so use the npm release |
+| Photoreal stills | ChatGPT Images |
+| Live capture of Claude sessions, artifacts and the Desk | Claude, with `helpers/live_capture.py` ("Live capture" below) |
+
+Claude runs the rest: picks the moments from the transcript, writes each brief with the house style and the exact words and numbers Chris said, runs Codex, renders with `render.js`, runs the lint, reviews every frame against this file, sends fixes back to the same Codex session (`codex exec resume --last -i <frame.png> "<fix>"`), and composites. Every rule below binds the Codex output the same as it bound Claude's.
+
 ## Contents
 
 - The house style: the rules every scene follows
@@ -16,12 +28,12 @@ Started November 26, 2026, from a frame-by-frame teardown of two creators whose 
 
 ## The house style
 
-1. **The brand, not the creators' palettes.** Serious Navy `#0D1C37`, Surveyor Orange `#FF5A1F`, Ink `#090519`, white, off-white `#F7F7F7`, the navy ramp. Montserrat for anything that reads as a headline or label, Inter for small text. Lint rule B4 holds this. The capture of a real app keeps that app's own colors, the way a document page keeps its own.
+1. **The brand, not the creators' palettes.** Serious Navy `#0D1C37`, Surveyor Orange `#FF5A1F`, Ink `#090519`, white, off-white `#F7F7F7`, the navy ramp. Montserrat for anything that reads as a headline or label, Inter for small text. Lint rule B4 holds this. The capture of a real app keeps that app's own colors, the way a document page keeps its own. A photoreal scene keeps real-world color too, with navy and orange worked into the set as objects (a wall, a binder, a chair), never as flat overlays on it.
 2. **One keyword per line is orange,** with a sketched orange underline on whiteboard scenes. Everything else is navy or white.
 3. **Something new arrives about every 2 seconds** and the scene itself changes about every 3 to 10. A stretch where nothing moves for 5 seconds is a gap to fill with the next spoken beat. Each new element lands on the word that names it (find the word's start in the transcript, start the entrance there).
 4. **Entrances blur in** (`BK.enter`, 0.3 s, ease-out). Strokes draw on. Nothing pops in from nothing, nothing bounces on UI. A held frame drifts in slowly (`BK.drift`, about 0.5 to 0.8% a second), and a held diagram keeps a small loop running (`BK.flow`).
 5. **Things travel instead of cutting.** When the story moves something (the checks into the cloud), animate that move. Cut only when the scene changes topic.
-6. **Show the real thing when Chris mentions it.** The real Claude Code window or artifact, filmed (live capture), a real document page with the passage highlighted or underlined as he reads it, a real number he said. A drawn stand-in is second best. Every real source carries its pill in the window bar: what it is and its date.
+6. **Show the real thing when Chris mentions it.** The real Claude Code window or artifact, filmed (live capture), a real document page with the passage highlighted or underlined as he reads it, a real number he said. When there is no real thing to film (a place, a moment, a feeling, a what-if), a photoreal scene can carry it: see "Photoreal scenes" below. A drawn stand-in is the fallback, not the default. Every real source carries its pill in the window bar: what it is and its date.
 7. **Callouts lift and dim.** To point at one line of a capture, lift it out enlarged with an orange rim while the rest dims to about 45% (`BK.popout`), then sweep the highlighter behind the words as he says them. Camera pushes (`BK.camera`) are for whiteboards and wide screen recordings.
 8. **Every number on screen is one Chris says** (B1), no dashes or banned words on screen (B2), nothing flashes by (B3), nothing sits under the head card (B5).
 9. **Warm beats stay on his face.** Stories about people, credit to a team, the turn into a pledge or a close. That one is judgment, so it stays prose.
@@ -119,6 +131,17 @@ What the frame check can miss: an unapproved word of three letters or fewer, a n
 
 For a screen recording Chris makes himself (a live demo), the open-source Screen Studio alternatives found on November 26, 2026 are OpenScreen (MIT, about 40,000 stars, macOS, Windows, Linux) and Reframed (MIT, macOS, spring-smoothed cursor, click-cluster auto-zoom). Both are desktop apps for recording, not for this pipeline.
 
+## Photoreal scenes
+
+Open by design (Chris, December 14, 2026: "it doesn't just have to be a room, it can be anything, there's no limit to our creativity"). Any photoreal shot that fits what Chris is saying is fair game: a practice back office drowning in claim forms, a waiting room, a server room, a city at dusk, an object close up, an abstract scene that makes a point visible. Flat diagrams and real captures stay for numbers, quotes and work Chris actually did. Photoreal covers the rest.
+
+Built in OpenAI like all B-roll ("Who builds what" above). Two ways to make one, picked per shot:
+
+1. **A 3D set in the browser** (`helpers/broll/sets/<name>/set.html`), the method behind Thomas Ricouard's Afterlight (December 12, 2026): geometry in code, lighting path-traced, the kit's `ready`/`DUR`/`seek` contract, so `render.js` renders stills and camera moves. Best for a place we return to, since a set is reused across episodes and thumbnails and moves like real camera footage.
+2. **A generated still or clip** (ChatGPT Images or another image or video model) for a one-off shot. Animate a still with `BK.drift` or a slow push so it never sits frozen.
+
+What makes either read as a photograph, from Afterlight and Nick Saraev's teardown of it: low sun with light shafts and dust, a slightly wide lens, a detailed lived-in set the eye fills in, a little handheld motion, real-photo reference for scale and materials. No readable text, logos or patient information inside a scene. Chris's gate approves photoreal shots like any other, and the ones he approves join `sets/` or the scene library.
+
 ## Whiteboard scenes
 
 The newsletter's hand-drawn graphics (navy ink on off-white, orange hachure on the key panel, an orange swoosh under the key word, all-caps lettering) carry into video as whiteboard scenes: `BK.sketch` shapes on `#F7F7F7`, labels in Montserrat 800 caps (not a handwriting face: two fonts per asset), strokes drawn on as Chris names each thing, a gentle camera push toward the part he is talking about. Use them for a system or a flow (where the work runs, what checks it), and the dark navy stage for numbers, quotes and captures.
@@ -152,3 +175,5 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | December 9, 2026 | Ep 336 | The Claude footage "wasn't our system". Show the real thing (sessions, the Desk, routines, tasks closing) with anything private covered | Chris, the brief for live capture | Live capture, `live_capture.py` |
 | December 9, 2026 | live capture sample | Keep filming windows on the vertical screen, off the main working screens | Chris, watching the tests | `spot` in `live_capture.py`, with a test |
 | December 9, 2026 | Ep 337 | Pop-ups for filming open on the vertical screen, never the main one, unless there is no other way to record. A long page title had stopped the window from being moved | Chris, during filming | `titled` and `park` in `live_capture.py`, with a test |
+| December 14, 2026 | none (Afterlight review) | Open B-roll to photoreal scenes of any kind, not only rooms, and start building them now rather than later | Chris, on the Nick Saraev Astra entry | House style 1 and 6, "Photoreal scenes" (judgment) |
+| December 14, 2026 | none (Afterlight review) | Build B-roll in ChatGPT and Codex (GPT-6.3 Astra and ChatGPT Images), with Claude keeping only live capture of our own Claude work | Chris, same thread | "Who builds what" (judgment) |
