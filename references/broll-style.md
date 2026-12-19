@@ -140,6 +140,14 @@ Built in OpenAI like all B-roll ("Who builds what" above). Two ways to make one,
 1. **A 3D set in the browser** (`helpers/broll/sets/<name>/set.html`), the method behind Thomas Ricouard's Afterlight (December 12, 2026): geometry in code, lighting path-traced, the kit's `ready`/`DUR`/`seek` contract, so `render.js` renders stills and camera moves. Best for a place we return to, since a set is reused across episodes and thumbnails and moves like real camera footage.
 2. **A generated still or clip** (ChatGPT Images or another image or video model) for a one-off shot. Animate a still with `BK.drift` or a slow push so it never sits frozen.
 
+**One flaw in a shot that is otherwise right: patch it, don't regenerate.** Give GPT-6.3 Astra in Codex a copy of the file and a brief in this shape: the one thing that is wrong and where it is, "write a small C++ program that fixes only that", "every pixel you don't need to change must decode to the same value as the original", and zoom in on the result beside the original before finishing. Ask for the patched file and a mask of what changed. Then check it yourself:
+
+- **Zoom in on the patched spot.** A first round can leave traces. Name each one and send it back for another round.
+- **Count the changed pixels outside the spot. It must print 0:** `magick original.png patched.png -fill black -draw "rectangle x0,y0 x1,y1" -compose difference -composite -separate -evaluate-sequence max -fill white +opaque black -format '%[fx:round(mean*w*h)]' info:`
+- **On a clip, do one second first** and compare it with the original before the rest. The one-second step is RoboNuggets' practice (UYVDOcW9WvE, the section from 9:17). We have tested the patch on a still only.
+
+If the layout, the camera or the 3D is wrong, go back to the set or the prompt. Tested December 19, 2026 on the Ep 338 conference table (rust-brown marks on a white cup): two runs, under two minutes, no pixel changed outside the cup. A regenerate from the same prompt returned a different room and lost all 10 blind judgments on fixing the cup and keeping the shot. An image edit of the original in Codex tied on looks but redrew the whole frame, with 98.6% of the pixels outside the cup changed.
+
 What makes either read as a photograph, from Afterlight and Nick Saraev's teardown of it: low sun with light shafts and dust, a slightly wide lens, a detailed lived-in set the eye fills in, a little handheld motion, real-photo reference for scale and materials. No readable text, logos or patient information inside a scene. Chris's gate approves photoreal shots like any other, and the ones he approves join `sets/` or the scene library.
 
 ## Whiteboard scenes
@@ -177,3 +185,4 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | December 9, 2026 | Ep 337 | Pop-ups for filming open on the vertical screen, never the main one, unless there is no other way to record. A long page title had stopped the window from being moved | Chris, during filming | `titled` and `park` in `live_capture.py`, with a test |
 | December 14, 2026 | none (Afterlight review) | Open B-roll to photoreal scenes of any kind, not only rooms, and start building them now rather than later | Chris, on the Nick Saraev Astra entry | House style 1 and 6, "Photoreal scenes" (judgment) |
 | December 14, 2026 | none (Afterlight review) | Build B-roll in ChatGPT and Codex (GPT-6.3 Astra and ChatGPT Images), with Claude keeping only live capture of our own Claude work | Chris, same thread | "Who builds what" (judgment) |
+| December 19, 2026 | Ep 338 still | One flaw in a photoreal shot gets patched in code by Astra, not regenerated, and everything outside the spot stays identical | Test Chris asked to run at once, from the RoboNuggets December 17, 2026 video | "Photoreal scenes" |
