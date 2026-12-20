@@ -11,7 +11,8 @@ B-roll is built in OpenAI, not Claude: "We should pretty much handle all B-roll 
 | Piece | Built by |
 |---|---|
 | Scene pages (library fills, new shapes, whiteboards, 3D sets) | GPT-6.3 Astra in Codex: `npx --yes @openai/codex@latest exec -m gpt-6.3-astra -s workspace-write -C <scene folder> "<brief>"`, signed in with Chris's ChatGPT account through `~/.codex`. The copy bundled in the ChatGPT app was 0.171 on December 14, 2026 and refused 6.3, so use the npm release |
-| Drawn stills | ChatGPT Images |
+| Drawn stills | GPT-6.3 Astra, with `astra_image.py illustration <out.png> "<brief>"` in the skills repo (`~/Developer/claude-skills/plugins/serious-ai/skills/serious-ai-thumbnail-concierge/scripts/`). It holds the drawn style and the palette, and takes about a minute |
+| Moving shots | GPT-6.3 Astra in Codex, which writes and renders the motion in code. It has no video generator of its own, so a moving shot is a drawn set or an animated still |
 | Live capture of Claude sessions, artifacts and the Desk | Claude, with `helpers/live_capture.py` ("Live capture" below) |
 
 Claude runs the rest: picks the moments from the transcript, writes each brief with the house style and the exact words and numbers Chris said, runs Codex, renders with `render.js`, runs the lint, reviews every frame against this file, sends fixes back to the same Codex session (`codex exec resume --last -i <frame.png> "<fix>"`), and composites. Every rule below binds the Codex output the same as it bound Claude's.
@@ -139,7 +140,7 @@ Why drawn (Chris, December 19, 2026): YouTube requires an AI label on a realisti
 
 Built in OpenAI like all B-roll ("Who builds what" above), in the brand palette. Two ways to make one, picked per shot:
 
-1. **A generated illustration** (ChatGPT Images): flat or isometric shapes, visible line or cut-paper edges, simplified people with no real person's likeness. Animate it with `BK.drift` or a slow push so it never sits frozen.
+1. **A generated illustration** (GPT-6.3 Astra): flat or isometric shapes, visible line or cut-paper edges, simplified people with no real person's likeness. Animate it with `BK.drift` or a slow push so it never sits frozen.
 2. **A set in the browser** (`helpers/broll/sets/<name>/set.html`, the kit's `ready`/`DUR`/`seek` contract, rendered with `render.js`), shaded flat or like a paper model. Best for a place we return to, since it's reused across episodes and moves with a camera. `sets/back-office` is photoreal, so reshade it before it goes in an episode.
 
 No readable text, logos or patient information inside a scene. Chris's gate approves drawn scenes like any other, and the ones he approves join `sets/` or the scene library.
@@ -189,3 +190,4 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | December 14, 2026 | none (Afterlight review) | Build B-roll in ChatGPT and Codex (GPT-6.3 Astra and ChatGPT Images), with Claude keeping only live capture of our own Claude work | Chris, same thread | "Who builds what" (judgment) |
 | December 19, 2026 | Ep 338 still | One flaw in a photoreal shot gets patched in code by Astra, not regenerated, and everything outside the spot stays identical | Test Chris asked to run at once, from the RoboNuggets December 17, 2026 video | "Drawn scenes" |
 | December 19, 2026 | Ep 338 | Scenes with nothing real to film are drawn, not photoreal, so no AI label suggests Chris is an avatar | Chris, after seeing the labels on X and YouTube | House style 6, "Drawn scenes" (judgment) |
+| December 19, 2026 | none | "Even with alternative illustrations, I still want that done with 6.3 Astra. I want that to be the default for image and video generation across the map" | Chris, December 19 thread | "Who builds what" (judgment) |
