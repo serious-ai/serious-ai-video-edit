@@ -15,7 +15,7 @@ B-roll is built in OpenAI, not Claude: "We should pretty much handle all B-roll 
 | Moving shots | GPT-6.3 Astra in Codex, which writes and renders the motion in code. It has no video generator of its own, so a moving shot is a drawn set or an animated still |
 | Live capture of Claude sessions, artifacts and the Desk | Claude, with `helpers/live_capture.py` ("Live capture" below) |
 
-Claude runs the rest: picks the moments from the transcript, writes each brief with the house style and the exact words and numbers Chris said, runs Codex, renders with `render.js`, runs the lint, reviews every frame against this file, sends fixes back to the same Codex session (`codex exec resume --last -c model_reasoning_effort='"high"' -i <frame.png> "<fix>"`), and composites. Every rule below binds the Codex output the same as it bound Claude's.
+Claude runs the rest: picks the moments from the transcript, writes each brief with the house style and the exact words and numbers Chris said, runs Codex, renders with `render.js`, runs the lint, reviews every frame against this file, sends fixes back to the same Codex session (`npx --yes @openai/codex@latest exec resume --last -m gpt-6.3-astra -c model_reasoning_effort='"high"' -c sandbox_mode='"workspace-write"' -i <frame.png> "<fix>"`), and composites. Every rule below binds the Codex output the same as it bound Claude's.
 
 ## Contents
 
