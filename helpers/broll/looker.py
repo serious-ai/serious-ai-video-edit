@@ -24,5 +24,8 @@ while time.time()<end:
     for f in [d+'/look/ask.txt' for d in DIRS if os.path.exists(d+'/look/ask.txt')]:
         d=os.path.dirname(os.path.dirname(f))
         if d in busy: continue
-        time.sleep(.2);a=open(f).read();os.remove(f);busy.add(d);threading.Thread(target=go,args=(d,a)).start()
+        time.sleep(.2)
+        try: a=open(f).read();os.remove(f)
+        except FileNotFoundError: continue  # another helper took it
+        busy.add(d);threading.Thread(target=go,args=(d,a)).start()
     time.sleep(.5)
