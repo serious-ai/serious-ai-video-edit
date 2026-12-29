@@ -13,7 +13,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 (async () => {
   let tab;
-  for (let i = 0; i < 60 && !tab; i++) {
+  for (let i = 0; i < 240 && !tab; i++) {
     await sleep(250);
     try { tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(x => x.type === 'page'); } catch {}
   }
