@@ -146,6 +146,8 @@ Built in OpenAI like all B-roll ("Who builds what" above), in the brand palette.
 
 **A shot whose camera moves through a space gets a rough previs first.** Have GPT-6.3 Astra write a blocky C++ version from the beats with their seconds ("Keep to these times."), approve its timing, camera and layout from a contact sheet, then hand the previs video and sheet to the final builder. Tested December 29, 2026 on Ep 340's glass elevator, two builds per route: previs first won 4 of 4 blind judgments and took 7 and 9 fix rounds against 11 and 10. It adds about 3 minutes net and 70K Astra tokens per shot, so skip it for flat scenes. Opus 5.6 built all four finals.
 
+**Run the flicker check on the rendered scene track before compositing:** `.venv/bin/python helpers/broll/flicker.py part_*.mp4`, then look at the five frames around each jump it names. Still frames can't show a one-frame bounce.
+
 **Judge and review stills at 1920x1080.** The page draws at a fixed size, so any smaller render crops the frame instead of shrinking it. Resize afterward.
 
 No readable text, logos or patient information inside a scene. Chris's gate approves drawn scenes like any other, and the ones he approves join `sets/` or the scene library.
