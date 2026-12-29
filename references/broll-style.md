@@ -144,6 +144,10 @@ Built in OpenAI like all B-roll ("Who builds what" above), in the brand palette.
 1. **A generated illustration** (GPT-6.3 Astra): flat or isometric shapes, visible line or cut-paper edges, simplified people with no real person's likeness. Animate it with `BK.drift` or a slow push so it never sits frozen.
 2. **A set in the browser** (`helpers/broll/sets/<name>/set.html`, the kit's `ready`/`DUR`/`seek` contract, rendered with `render.js`), shaded flat or like a paper model. Best for a place we return to, since it's reused across episodes and moves with a camera. `sets/back-office` is photoreal, so reshade it before it goes in an episode.
 
+**A shot whose camera moves through a space gets a rough previs first.** Have GPT-6.3 Astra write a blocky C++ version from the beats with their seconds ("Keep to these times."), approve its timing, camera and layout from a contact sheet, then hand the previs video and sheet to the final builder. Tested December 29, 2026 on Ep 340's glass elevator, two builds per route: previs first won 4 of 4 blind judgments and took 7 and 9 fix rounds against 11 and 10. It adds about 3 minutes net and 70K Astra tokens per shot, so skip it for flat scenes. Opus 5.6 built all four finals.
+
+**Judge and review stills at 1920x1080.** The page draws at a fixed size, so any smaller render crops the frame instead of shrinking it. Resize afterward.
+
 No readable text, logos or patient information inside a scene. Chris's gate approves drawn scenes like any other, and the ones he approves join `sets/` or the scene library.
 
 **One flaw in a shot that is otherwise right: patch it, don't regenerate.** Give GPT-6.3 Astra in Codex a copy of the file and a brief in this shape: the one thing that is wrong and where it is, "write a small C++ program that fixes only that", "every pixel you don't need to change must decode to the same value as the original", and zoom in on the result beside the original before finishing. Ask for the patched file and a mask of what changed. Then check it yourself:
@@ -194,3 +198,4 @@ B1 (spoken numbers) was tested on unit cases and the Ep 334 sample, which has no
 | December 19, 2026 | none | "Even with alternative illustrations, I still want that done with 6.3 Astra. I want that to be the default for image and video generation across the map" | Chris, December 19 thread | "Who builds what" (judgment) |
 | December 23, 2026 | Ep 339 | Put the study he cites on screen while he talks about it, and use Astra on high effort for everything | Chris, Ep 339 "podcast in" message | House style 6, "Who builds what" |
 | December 23, 2026 | Ep 339 | Use Opus 5.6 on Extra when the ChatGPT plan runs out, with Astra still the default | Chris, after ten test builds reached the limit | "Who builds what" |
+| December 29, 2026 | Ep 340 | A rough C++ previs before any shot whose camera moves through a space | Test from the RoboNuggets December 17, 2026 video | "Drawn scenes" |
